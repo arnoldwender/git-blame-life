@@ -68,12 +68,13 @@ export default function InsightsDashboard() {
       <div className="flex gap-0 border-b border-blame-primary/15 mb-6">
         {tabs.map((tab) => (
           <button
+            type="button"
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={`text-[0.65rem] font-mono tracking-[1px] py-2 px-4 cursor-pointer transition-all border-b-2 ${
               activeTab === tab.id
-                ? 'text-blame-primary/80 border-blame-primary bg-blame-primary/[0.05]'
-                : 'text-blame-primary/35 border-transparent hover:text-blame-primary/55 hover:border-blame-primary/20'
+                ? 'text-[#f0c7ff] border-blame-primary bg-blame-primary/[0.05]'
+                : 'text-[#d67eff] border-transparent hover:text-white hover:border-blame-primary/40'
             }`}
           >
             {tab.label}
@@ -91,7 +92,7 @@ export default function InsightsDashboard() {
           >
             {/* Languages / Decision Categories — exact GitHub style */}
             <div className="border border-blame-primary/15 bg-blame-primary/[0.02] p-4 mb-4 rounded-sm">
-              <div className="text-[0.7rem] text-blame-primary/70 font-bold mb-3">
+              <div className="text-[0.72rem] text-[#f0c7ff] font-bold mb-3">
                 Decision Categories
               </div>
 
@@ -116,10 +117,10 @@ export default function InsightsDashboard() {
                       className="w-[10px] h-[10px] rounded-full"
                       style={{ backgroundColor: cat.color }}
                     />
-                    <span className="text-[0.6rem] text-blame-primary/60 font-bold">
+                    <span className="text-[0.62rem] text-[#e085ff] font-bold">
                       {cat.name}
                     </span>
-                    <span className="text-[0.6rem] text-blame-primary/35">
+                    <span className="text-[0.62rem] text-[#d67eff]">
                       {cat.percentage}%
                     </span>
                   </div>
@@ -135,19 +136,19 @@ export default function InsightsDashboard() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.06 }}
-                  className="border border-blame-primary/10 bg-blame-primary/[0.02] p-3 rounded-sm"
+                  className="border border-blame-primary/25 bg-blame-primary/[0.02] p-3 rounded-sm"
                 >
                   <div className="flex items-start gap-2">
                     <span className="text-base flex-shrink-0">{stat.icon}</span>
                     <div className="min-w-0">
-                      <div className="text-[0.55rem] text-blame-primary/35 tracking-[1px] uppercase">
+                      <div className="text-[0.58rem] text-[#d67eff] tracking-[1px] uppercase">
                         {stat.label}
                       </div>
-                      <div className="text-[0.85rem] text-blame-primary/80 font-bold tabular-nums">
+                      <div className="text-[0.85rem] text-[#f0c7ff] font-bold tabular-nums">
                         {stat.value}
                       </div>
                       {stat.sublabel && (
-                        <div className="text-[0.5rem] text-blame-primary/25">
+                        <div className="text-[0.55rem] text-[#c774ff]">
                           {stat.sublabel}
                         </div>
                       )}
@@ -158,8 +159,8 @@ export default function InsightsDashboard() {
             </div>
 
             {/* Weekly commit activity bar chart */}
-            <div className="border border-blame-primary/15 bg-blame-primary/[0.02] p-4 rounded-sm">
-              <div className="text-[0.7rem] text-blame-primary/70 font-bold mb-3">
+            <div className="border border-blame-primary/25 bg-blame-primary/[0.02] p-4 rounded-sm">
+              <div className="text-[0.72rem] text-[#f0c7ff] font-bold mb-3">
                 Weekly Decision Activity
               </div>
               <div className="flex items-end gap-[2px] h-[80px]">
@@ -179,8 +180,8 @@ export default function InsightsDashboard() {
                 })}
               </div>
               <div className="flex justify-between mt-1">
-                <span className="text-[0.45rem] text-blame-primary/20">52 weeks ago</span>
-                <span className="text-[0.45rem] text-blame-primary/20">Now</span>
+                <span className="text-[0.55rem] text-[#d67eff]">52 weeks ago</span>
+                <span className="text-[0.55rem] text-[#d67eff]">Now</span>
               </div>
             </div>
           </motion.div>
@@ -193,7 +194,7 @@ export default function InsightsDashboard() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <div className="text-[0.65rem] text-blame-primary/50 mb-3">
+            <div className="text-[0.65rem] text-[#e085ff] mb-3">
               {TOP_CONTRIBUTORS.length} contributors to your problems
             </div>
 
@@ -203,10 +204,10 @@ export default function InsightsDashboard() {
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.08 }}
-                className="border border-blame-primary/10 bg-blame-primary/[0.02] p-3 mb-2 rounded-sm flex items-center gap-3"
+                className="border border-blame-primary/25 bg-blame-primary/[0.02] p-3 mb-2 rounded-sm flex items-center gap-3"
               >
                 {/* Rank */}
-                <div className="text-[0.6rem] text-blame-primary/25 w-4 text-right">
+                <div className="text-[0.6rem] text-[#d67eff] w-4 text-right">
                   #{i + 1}
                 </div>
 
@@ -215,20 +216,20 @@ export default function InsightsDashboard() {
 
                 {/* Info */}
                 <div className="flex-1 min-w-0">
-                  <div className="text-[0.7rem] text-blame-primary/70 font-bold">
+                  <div className="text-[0.7rem] text-[#f0c7ff] font-bold">
                     {contributor.name}
                   </div>
-                  <div className="text-[0.5rem] text-blame-primary/30">
+                  <div className="text-[0.55rem] text-[#d67eff]">
                     {contributor.commits.toLocaleString()} commits
                   </div>
                 </div>
 
                 {/* Additions / Deletions */}
-                <div className="flex gap-3 text-[0.55rem]">
-                  <span className="text-green-500/60">
+                <div className="flex gap-3 text-[0.58rem]">
+                  <span className="text-green-400">
                     ++{contributor.additions.toLocaleString()}
                   </span>
-                  <span className="text-red-500/60">
+                  <span className="text-red-400">
                     --{contributor.deletions.toLocaleString()}
                   </span>
                 </div>
@@ -258,29 +259,29 @@ export default function InsightsDashboard() {
           >
             {/* Traffic stats — GitHub traffic page style */}
             <div className="grid grid-cols-2 gap-3 mb-4">
-              <div className="border border-blame-primary/15 bg-blame-primary/[0.02] p-4 rounded-sm text-center">
-                <div className="text-[1.5rem] text-blame-primary/80 font-bold tabular-nums">
+              <div className="border border-blame-primary/25 bg-blame-primary/[0.02] p-4 rounded-sm text-center">
+                <div className="text-[1.5rem] text-[#f0c7ff] font-bold tabular-nums">
                   2,847
                 </div>
-                <div className="text-[0.55rem] text-blame-primary/35">
+                <div className="text-[0.58rem] text-[#d67eff]">
                   Unique existential crises
                 </div>
-                <div className="text-[0.5rem] text-blame-primary/20 mt-1">Last 14 days</div>
+                <div className="text-[0.55rem] text-[#c774ff] mt-1">Last 14 days</div>
               </div>
-              <div className="border border-blame-primary/15 bg-blame-primary/[0.02] p-4 rounded-sm text-center">
-                <div className="text-[1.5rem] text-blame-primary/80 font-bold tabular-nums">
+              <div className="border border-blame-primary/25 bg-blame-primary/[0.02] p-4 rounded-sm text-center">
+                <div className="text-[1.5rem] text-[#f0c7ff] font-bold tabular-nums">
                   14,291
                 </div>
-                <div className="text-[0.55rem] text-blame-primary/35">
+                <div className="text-[0.58rem] text-[#d67eff]">
                   Total anxiety pageviews
                 </div>
-                <div className="text-[0.5rem] text-blame-primary/20 mt-1">Last 14 days</div>
+                <div className="text-[0.55rem] text-[#c774ff] mt-1">Last 14 days</div>
               </div>
             </div>
 
             {/* Popular content — referring sites style */}
-            <div className="border border-blame-primary/15 bg-blame-primary/[0.02] p-4 rounded-sm mb-4">
-              <div className="text-[0.7rem] text-blame-primary/70 font-bold mb-3">
+            <div className="border border-blame-primary/25 bg-blame-primary/[0.02] p-4 rounded-sm mb-4">
+              <div className="text-[0.72rem] text-[#f0c7ff] font-bold mb-3">
                 Popular Content (Top Files Blamed)
               </div>
               {[
@@ -292,16 +293,16 @@ export default function InsightsDashboard() {
               ].map((item, i) => (
                 <div
                   key={item.file}
-                  className="flex items-center gap-3 py-2 border-b border-blame-primary/[0.06] last:border-0"
+                  className="flex items-center gap-3 py-2 border-b border-blame-primary/15 last:border-0"
                 >
-                  <span className="text-[0.6rem] text-blame-primary/25 w-4">{i + 1}</span>
-                  <span className="text-[0.65rem] text-blame-primary/70 font-mono flex-1">
+                  <span className="text-[0.6rem] text-[#d67eff] w-4">{i + 1}</span>
+                  <span className="text-[0.65rem] text-[#f0c7ff] font-mono flex-1">
                     /{item.file}
                   </span>
-                  <span className="text-[0.55rem] text-blame-primary/40 tabular-nums">
+                  <span className="text-[0.58rem] text-[#e085ff] tabular-nums">
                     {item.views.toLocaleString()} views
                   </span>
-                  <span className="text-[0.55rem] text-blame-primary/25 tabular-nums">
+                  <span className="text-[0.58rem] text-[#d67eff] tabular-nums">
                     {item.uniqueBlames.toLocaleString()} unique
                   </span>
                 </div>
@@ -309,8 +310,8 @@ export default function InsightsDashboard() {
             </div>
 
             {/* Referring sites */}
-            <div className="border border-blame-primary/15 bg-blame-primary/[0.02] p-4 rounded-sm">
-              <div className="text-[0.7rem] text-blame-primary/70 font-bold mb-3">
+            <div className="border border-blame-primary/25 bg-blame-primary/[0.02] p-4 rounded-sm">
+              <div className="text-[0.72rem] text-[#f0c7ff] font-bold mb-3">
                 Referring Sources of Blame
               </div>
               {[
@@ -322,12 +323,12 @@ export default function InsightsDashboard() {
               ].map((item) => (
                 <div
                   key={item.source}
-                  className="flex items-center gap-3 py-1.5 border-b border-blame-primary/[0.06] last:border-0"
+                  className="flex items-center gap-3 py-1.5 border-b border-blame-primary/15 last:border-0"
                 >
-                  <span className="text-[0.6rem] text-blame-primary/50 font-mono flex-1">
+                  <span className="text-[0.62rem] text-[#e085ff] font-mono flex-1">
                     {item.source}
                   </span>
-                  <span className="text-[0.55rem] text-blame-primary/35 tabular-nums">
+                  <span className="text-[0.58rem] text-[#d67eff] tabular-nums">
                     {item.referrals.toLocaleString()}
                   </span>
                 </div>

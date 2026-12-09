@@ -1,10 +1,9 @@
 /**
  * ShareCard — "My Git Blame Report" shareable image generator.
- * Uses html2canvas to capture a styled card as an image.
+ * Uses html2canvas dynamically to capture a styled card as an image.
  */
-import { useRef, useCallback, useState } from 'react';
+import { useRef, useCallback, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import html2canvas from 'html2canvas';
 import type { BlameSummaryData } from '../data/blame';
 
 interface ShareCardProps {
@@ -14,20 +13,30 @@ interface ShareCardProps {
 
 export default function ShareCard({ summary, decision }: ShareCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
+  const mountedRef = useRef(true);
   const [generating, setGenerating] = useState(false);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const generateImage = useCallback(async () => {
     if (!cardRef.current || generating) return;
     setGenerating(true);
 
     try {
+      const { default: html2canvas } = await import('html2canvas');
+      if (!mountedRef.current || !cardRef.current) return;
       const canvas = await html2canvas(cardRef.current, {
         backgroundColor: '#000000',
         scale: 2,
       });
 
-      /* Try Web Share API first, fall back to download */
       canvas.toBlob(async (blob) => {
+        if (!mountedRef.current) return;
         if (!blob) {
           setGenerating(false);
           return;
@@ -42,7 +51,7 @@ export default function ShareCard({ summary, decision }: ShareCardProps) {
                 text: `Apparently ${summary.topCulprit.name} is responsible for "${decision}". Zero accountability achieved.`,
                 files: [file],
               });
-              setGenerating(false);
+              if (mountedRef.current) setGenerating(false);
               return;
             }
           } catch {
@@ -50,7 +59,6 @@ export default function ShareCard({ summary, decision }: ShareCardProps) {
           }
         }
 
-        /* Fallback: download */
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -59,10 +67,10 @@ export default function ShareCard({ summary, decision }: ShareCardProps) {
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        setGenerating(false);
+        if (mountedRef.current) setGenerating(false);
       }, 'image/png');
     } catch {
-      setGenerating(false);
+      if (mountedRef.current) setGenerating(false);
     }
   }, [generating, summary, decision]);
 
@@ -70,15 +78,13 @@ export default function ShareCard({ summary, decision }: ShareCardProps) {
 
   return (
     <div className="mb-8">
-      {/* The card to capture */}
       <div
         ref={cardRef}
-        className="border border-blame-primary/20 bg-black p-6 mb-3"
+        className="border border-blame-primary/40 bg-black p-6 mb-3"
         style={{ maxWidth: 420 }}
       >
-        {/* Card header */}
         <div className="text-center mb-4">
-          <div className="text-[0.55rem] tracking-[4px] text-blame-primary/40 mb-1">
+          <div className="text-[0.6rem] tracking-[4px] text-[#d67eff] mb-1">
             MY GIT BLAME REPORT
           </div>
           <div
@@ -89,9 +95,8 @@ export default function ShareCard({ summary, decision }: ShareCardProps) {
           </div>
         </div>
 
-        {/* Top contributor */}
-        <div className="text-center mb-4 py-3 border-y border-blame-primary/15">
-          <div className="text-[0.5rem] tracking-[2px] text-blame-primary/35 mb-1">
+        <div className="text-center mb-4 py-3 border-y border-blame-primary/30">
+          <div className="text-[0.58rem] tracking-[2px] text-[#d67eff] mb-1">
             TOP CONTRIBUTOR TO MY PROBLEMS
           </div>
           <div
@@ -100,22 +105,21 @@ export default function ShareCard({ summary, decision }: ShareCardProps) {
           >
             {summary.topCulprit.name}
           </div>
-          <div className="text-[0.5rem] text-blame-primary/25">
+          <div className="text-[0.58rem] text-[#c774ff]">
             {summary.topCulprit.email}
           </div>
         </div>
 
-        {/* Blame bars */}
         <div className="mb-3">
           {[
-            { label: 'Your ex', pct: summary.exBlame, color: '#ff0066' },
-            { label: 'Past you', pct: summary.selfBlame, color: '#ff6600' },
+            { label: 'Your ex', pct: summary.exBlame, color: '#ff4d94' },
+            { label: 'Past you', pct: summary.selfBlame, color: '#ff8533' },
             { label: 'Society', pct: summary.societyBlame, color: '#cc44ff' },
             { label: 'Mercury', pct: mercuryBlame, color: '#00ffff' },
           ].map((bar) => (
-            <div key={bar.label} className="flex items-center gap-2 mb-1 text-[0.6rem]">
-              <span className="text-blame-primary/45 min-w-[65px]">{bar.label}</span>
-              <div className="flex-1 h-1 bg-blame-primary/[0.07] rounded-full overflow-hidden">
+            <div key={bar.label} className="flex items-center gap-2 mb-1 text-[0.62rem]">
+              <span className="text-[#d67eff] min-w-[65px]">{bar.label}</span>
+              <div className="flex-1 h-1 bg-blame-primary/15 rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full"
                   style={{
@@ -132,21 +136,20 @@ export default function ShareCard({ summary, decision }: ShareCardProps) {
           ))}
         </div>
 
-        {/* Footer */}
-        <div className="text-center text-[0.5rem] text-blame-primary/20 pt-2 border-t border-blame-primary/10">
+        <div className="text-center text-[0.58rem] text-[#d67eff] pt-2 border-t border-blame-primary/25">
           {summary.totalCommits.toLocaleString()} commits analyzed &bull; 0 responsibilities accepted
           <br />
-          <span style={{ color: '#cc44ff44' }}>git-blame.life</span>
+          <span className="text-[#c774ff]">git-blame-life.netlify.app</span>
         </div>
       </div>
 
-      {/* Action buttons */}
       <div className="flex gap-2">
         <motion.button
+          type="button"
           whileTap={{ scale: 0.97 }}
           onClick={generateImage}
           disabled={generating}
-          className="flex-1 bg-transparent border border-blame-primary/30 text-blame-primary/60 font-mono text-[0.65rem] py-2 cursor-pointer tracking-[2px] transition-all hover:bg-blame-primary/[0.06] hover:text-blame-primary/80 disabled:opacity-40"
+          className="flex-1 bg-transparent border border-blame-primary/50 text-[#e085ff] font-mono text-[0.68rem] py-2.5 cursor-pointer tracking-[2px] transition-all hover:bg-blame-primary/10 hover:text-white disabled:opacity-40"
         >
           {generating ? 'GENERATING...' : 'SHARE BLAME CARD'}
         </motion.button>

@@ -182,6 +182,7 @@ type ChangelogTab = 'releases' | 'pricing';
 export default function Changelog() {
   const [activeTab, setActiveTab] = useState<ChangelogTab>('releases');
   const [expandedVersion, setExpandedVersion] = useState<string>('v6.6.6');
+  const [planNotice, setPlanNotice] = useState<string | null>(null);
 
   return (
     <motion.div
@@ -191,23 +192,25 @@ export default function Changelog() {
       className="mb-8"
     >
       {/* Tab switcher */}
-      <div className="flex gap-0 border-b border-blame-primary/15 mb-6">
+      <div className="flex gap-0 border-b border-blame-primary/30 mb-6">
         <button
+          type="button"
           onClick={() => setActiveTab('releases')}
           className={`text-[0.65rem] font-mono tracking-[1px] py-2 px-4 cursor-pointer transition-all border-b-2 ${
             activeTab === 'releases'
-              ? 'text-blame-primary/80 border-blame-primary bg-blame-primary/[0.05]'
-              : 'text-blame-primary/35 border-transparent hover:text-blame-primary/55'
+              ? 'text-[#f0c7ff] border-blame-primary bg-blame-primary/[0.05]'
+              : 'text-[#d67eff] border-transparent hover:text-white'
           }`}
         >
           Releases
         </button>
         <button
+          type="button"
           onClick={() => setActiveTab('pricing')}
           className={`text-[0.65rem] font-mono tracking-[1px] py-2 px-4 cursor-pointer transition-all border-b-2 ${
             activeTab === 'pricing'
-              ? 'text-blame-primary/80 border-blame-primary bg-blame-primary/[0.05]'
-              : 'text-blame-primary/35 border-transparent hover:text-blame-primary/55'
+              ? 'text-[#f0c7ff] border-blame-primary bg-blame-primary/[0.05]'
+              : 'text-[#d67eff] border-transparent hover:text-white'
           }`}
         >
           Pro
@@ -238,13 +241,13 @@ export default function Changelog() {
                     className="w-full flex items-center gap-3 p-3 cursor-pointer hover:bg-blame-primary/[0.03] transition-colors text-left"
                   >
                     {/* Version tag */}
-                    <span className="text-[0.8rem] text-blame-primary/80 font-bold font-mono">
+                    <span className="text-[0.8rem] text-[#f0c7ff] font-bold font-mono">
                       {release.version}
                     </span>
 
                     {/* Release tag badge */}
                     <span
-                      className="text-[0.5rem] px-1.5 py-0.5 rounded-full border font-bold tracking-[1px]"
+                      className="text-[0.55rem] px-1.5 py-0.5 rounded-full border font-bold tracking-[1px]"
                       style={{
                         color: release.tagColor,
                         borderColor: release.tagColor + '44',
@@ -255,12 +258,12 @@ export default function Changelog() {
                     </span>
 
                     {/* Date */}
-                    <span className="text-[0.55rem] text-blame-primary/25 ml-auto">
+                    <span className="text-[0.58rem] text-[#d67eff] ml-auto">
                       {release.date}
                     </span>
 
                     {/* Expand indicator */}
-                    <span className="text-blame-primary/25 text-[0.55rem]">
+                    <span aria-hidden="true" className="text-[#d67eff] text-[0.58rem]">
                       {isExpanded ? '▲' : '▼'}
                     </span>
                   </button>
@@ -277,12 +280,12 @@ export default function Changelog() {
                         <div className="px-3 pb-3 border-t border-blame-primary/[0.06] pt-3">
                           {/* Highlights */}
                           <div className="mb-3">
-                            <div className="text-[0.55rem] tracking-[2px] text-blame-primary/40 mb-1.5">
+                            <div className="text-[0.58rem] tracking-[2px] text-[#e085ff] mb-1.5">
                               FEATURES
                             </div>
                             {release.highlights.map((h, j) => (
-                              <div key={j} className="text-[0.65rem] text-blame-primary/60 py-0.5 flex gap-2">
-                                <span className="text-green-500/60">+</span>
+                              <div key={j} className="text-[0.65rem] text-[#d67eff] py-0.5 flex gap-2">
+                                <span className="text-green-400">+</span>
                                 <span>{h}</span>
                               </div>
                             ))}
@@ -291,12 +294,12 @@ export default function Changelog() {
                           {/* Breaking changes */}
                           {release.breaking && (
                             <div className="mb-3">
-                              <div className="text-[0.55rem] tracking-[2px] text-red-400/50 mb-1.5">
+                              <div className="text-[0.58rem] tracking-[2px] text-red-400 mb-1.5">
                                 BREAKING CHANGES
                               </div>
                               {release.breaking.map((b, j) => (
-                                <div key={j} className="text-[0.65rem] text-red-400/50 py-0.5 flex gap-2">
-                                  <span className="text-red-500/60">!</span>
+                                <div key={j} className="text-[0.65rem] text-red-400 py-0.5 flex gap-2">
+                                  <span className="text-red-400">!</span>
                                   <span>{b}</span>
                                 </div>
                               ))}
@@ -306,12 +309,12 @@ export default function Changelog() {
                           {/* Bug fixes */}
                           {release.bugfixes && (
                             <div>
-                              <div className="text-[0.55rem] tracking-[2px] text-blame-primary/30 mb-1.5">
+                              <div className="text-[0.58rem] tracking-[2px] text-[#e085ff] mb-1.5">
                                 BUG FIXES
                               </div>
                               {release.bugfixes.map((f, j) => (
-                                <div key={j} className="text-[0.65rem] text-blame-primary/40 py-0.5 flex gap-2">
-                                  <span className="text-yellow-500/60">~</span>
+                                <div key={j} className="text-[0.65rem] text-[#d67eff] py-0.5 flex gap-2">
+                                  <span className="text-yellow-400">~</span>
                                   <span>{f}</span>
                                 </div>
                               ))}
@@ -336,10 +339,10 @@ export default function Changelog() {
           >
             {/* Pricing header */}
             <div className="text-center mb-6">
-              <div className="text-[1rem] text-blame-primary/80 font-bold mb-1">
+              <div className="text-[1rem] text-[#f0c7ff] font-bold mb-1">
                 Upgrade Your Blame Game
               </div>
-              <div className="text-[0.65rem] text-blame-primary/35">
+              <div className="text-[0.65rem] text-[#d67eff]">
                 Because amateur blame only gets you so far
               </div>
             </div>
@@ -368,22 +371,22 @@ export default function Changelog() {
                   )}
 
                   {/* Plan name */}
-                  <div className="text-[0.75rem] text-blame-primary/70 font-bold mb-1">
+                  <div className="text-[0.75rem] text-[#f0c7ff] font-bold mb-1">
                     {plan.name}
                   </div>
 
                   {/* Price */}
                   <div className="flex items-baseline gap-0.5 mb-1">
-                    <span className="text-[1.3rem] text-blame-primary/90 font-bold tabular-nums">
+                    <span className="text-[1.3rem] text-blame-primary font-bold tabular-nums">
                       {plan.price}
                     </span>
-                    <span className="text-[0.55rem] text-blame-primary/30">
+                    <span className="text-[0.58rem] text-[#d67eff]">
                       {plan.period}
                     </span>
                   </div>
 
                   {/* Description */}
-                  <div className="text-[0.55rem] text-blame-primary/35 mb-3">
+                  <div className="text-[0.58rem] text-[#d67eff] mb-3">
                     {plan.description}
                   </div>
 
@@ -391,8 +394,8 @@ export default function Changelog() {
                   <div className="mb-4">
                     {plan.features.map((feature, j) => (
                       <div key={j} className="flex items-start gap-1.5 py-0.5">
-                        <span className="text-green-500/60 text-[0.6rem] mt-0.5">&#10003;</span>
-                        <span className="text-[0.6rem] text-blame-primary/50">
+                        <span className="text-green-400 text-[0.6rem] mt-0.5">&#10003;</span>
+                        <span className="text-[0.62rem] text-[#e085ff]">
                           {feature}
                         </span>
                       </div>
@@ -401,17 +404,19 @@ export default function Changelog() {
 
                   {/* CTA button */}
                   <button
-                    className={`w-full font-mono text-[0.6rem] py-2 cursor-pointer tracking-[2px] transition-all rounded-sm ${
+                    type="button"
+                    className={`w-full font-mono text-[0.62rem] py-2 cursor-pointer tracking-[2px] transition-all rounded-sm ${
                       plan.highlighted
-                        ? 'bg-blame-primary text-black border border-blame-primary hover:bg-blame-primary/90'
-                        : 'bg-transparent border border-blame-primary/25 text-blame-primary/50 hover:border-blame-primary/50 hover:text-blame-primary/70'
+                        ? 'bg-blame-primary text-black border border-blame-primary hover:bg-[#d970ff]'
+                        : 'bg-transparent border border-blame-primary/45 text-[#e085ff] hover:border-blame-primary hover:text-white'
                     }`}
                     onClick={() => {
-                      /* Easter egg: alert on click */
                       if (plan.name === 'Enterprise') {
-                        alert('Our blame consultants are currently blaming each other. Please try again later.');
+                        setPlanNotice('Our blame consultants are currently blaming each other. Please try again later.');
                       } else if (plan.name === 'Pro') {
-                        alert('Payment failed: Your credit card blamed your savings account.');
+                        setPlanNotice('Payment failed: Your credit card blamed your savings account.');
+                      } else {
+                        setPlanNotice('You are already enjoying maximum free denial.');
                       }
                     }}
                   >
@@ -421,13 +426,23 @@ export default function Changelog() {
               ))}
             </div>
 
+            {planNotice && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="mt-4 border border-blame-primary/45 bg-blame-primary/[0.06] px-4 py-2.5 text-center text-[0.68rem] text-[#f0c7ff]"
+              >
+                {planNotice}
+              </div>
+            )}
+
             {/* Enterprise testimonial */}
-            <div className="mt-6 border border-blame-primary/10 bg-blame-primary/[0.02] p-4 rounded-sm text-center">
-              <div className="text-[0.65rem] text-blame-primary/50 italic mb-2">
+            <div className="mt-6 border border-blame-primary/25 bg-blame-primary/[0.02] p-4 rounded-sm text-center">
+              <div className="text-[0.65rem] text-[#e085ff] italic mb-2">
                 "Since implementing Enterprise Blame Distribution, our team's accountability has dropped 94%.
                 Morale is at an all-time high."
               </div>
-              <div className="text-[0.55rem] text-blame-primary/25">
+              <div className="text-[0.58rem] text-[#d67eff]">
                 — Anonymous CTO, Fortune 500 company that definitely exists
               </div>
             </div>

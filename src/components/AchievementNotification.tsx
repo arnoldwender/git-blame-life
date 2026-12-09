@@ -15,31 +15,33 @@ export function AchievementToast({ achievement, onDismiss }: NotificationProps) 
   return (
     <AnimatePresence>
       {achievement && (
-        <motion.div
+        <motion.button
+          type="button"
           initial={{ opacity: 0, y: -50, x: '-50%' }}
           animate={{ opacity: 1, y: 0, x: '-50%' }}
           exit={{ opacity: 0, y: -50, x: '-50%' }}
           onClick={onDismiss}
-          className="fixed top-4 left-1/2 z-[10000] cursor-pointer"
+          aria-label={`Dismiss unlocked achievement ${achievement.title}`}
+          className="fixed top-4 left-1/2 z-[10000] cursor-pointer bg-transparent border-0 p-0 text-left"
         >
           <div
-            className="border border-blame-primary/40 bg-black px-5 py-3 flex items-center gap-3"
+            className="border border-blame-primary/60 bg-black px-5 py-3 flex items-center gap-3"
             style={{ boxShadow: '0 0 30px rgba(204, 68, 255, 0.3)' }}
           >
             <span className="text-2xl">{achievement.icon}</span>
             <div>
-              <div className="text-[0.6rem] tracking-[3px] text-blame-primary/40">
+              <div className="text-[0.6rem] tracking-[3px] text-[#d67eff]">
                 ACHIEVEMENT UNLOCKED
               </div>
-              <div className="text-[0.8rem] text-blame-primary font-bold">
+              <div className="text-[0.8rem] text-[#f0c7ff] font-bold">
                 {achievement.title}
               </div>
-              <div className="text-[0.55rem] text-blame-primary/45">
+              <div className="text-[0.6rem] text-[#d67eff]">
                 {achievement.description}
               </div>
             </div>
           </div>
-        </motion.div>
+        </motion.button>
       )}
     </AnimatePresence>
   );
@@ -56,12 +58,14 @@ export function AchievementPanel({ achievements }: AchievementPanelProps) {
   return (
     <div className="mb-6">
       <button
+        type="button"
         onClick={() => setOpen(!open)}
-        className="w-full bg-transparent border border-blame-primary/15 text-blame-primary/40 font-mono text-[0.6rem] py-2 cursor-pointer tracking-[2px] transition-all hover:border-blame-primary/30 hover:text-blame-primary/60 flex items-center justify-center gap-2"
+        aria-expanded={open}
+        className="w-full bg-transparent border border-blame-primary/35 text-[#d67eff] font-mono text-[0.65rem] py-2.5 cursor-pointer tracking-[2px] transition-all hover:border-blame-primary/60 hover:text-[#f0c7ff] flex items-center justify-center gap-2"
       >
         <span>ACHIEVEMENTS</span>
-        <span className="text-blame-primary/60">{unlockedCount}/{achievements.length}</span>
-        <span className="text-[0.5rem]">{open ? '▲' : '▼'}</span>
+        <span className="text-[#e8b3ff]">{unlockedCount}/{achievements.length}</span>
+        <span aria-hidden="true" className="text-[0.55rem]">{open ? '▲' : '▼'}</span>
       </button>
 
       <AnimatePresence>
@@ -78,18 +82,18 @@ export function AchievementPanel({ achievements }: AchievementPanelProps) {
                   key={a.id}
                   className={`border p-2.5 flex items-center gap-2.5 transition-colors ${
                     a.unlocked
-                      ? 'border-blame-primary/25 bg-blame-primary/[0.05]'
-                      : 'border-blame-primary/[0.07] bg-blame-primary/[0.01] opacity-40'
+                      ? 'border-blame-primary/45 bg-blame-primary/[0.06]'
+                      : 'border-blame-primary/20 bg-black'
                   }`}
                 >
                   <span className={`text-lg ${a.unlocked ? '' : 'grayscale'}`}>
                     {a.unlocked ? a.icon : '🔒'}
                   </span>
                   <div>
-                    <div className="text-[0.6rem] text-blame-primary/70 font-bold">
+                    <div className="text-[0.65rem] text-[#e8b3ff] font-bold">
                       {a.title}
                     </div>
-                    <div className="text-[0.5rem] text-blame-primary/35">
+                    <div className="text-[0.58rem] text-[#d67eff]">
                       {a.unlocked ? a.description : '???'}
                     </div>
                   </div>

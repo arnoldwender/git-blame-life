@@ -108,53 +108,55 @@ export default function MergeConflict({ onResolve }: MergeConflictProps) {
 
   return (
     <div className="mb-8">
-      <div className="text-[0.62rem] tracking-[4px] text-blame-primary/50 mb-4">
+      <div className="text-[0.65rem] tracking-[4px] text-[#e085ff] mb-4">
         MERGE CONFLICT DETECTED:
       </div>
 
-      <div className="border border-blame-primary/20 bg-blame-primary/[0.03] p-4">
+      <div className="border border-blame-primary/35 bg-blame-primary/[0.03] p-4">
         {/* Conflict file header */}
-        <div className="text-[0.6rem] text-blame-primary/40 mb-3 font-mono">
+        <div className="text-[0.62rem] text-[#d67eff] mb-3 font-mono">
           life/{currentConflict.title.toLowerCase().replace(/\s/g, '-')}.js
         </div>
 
         {/* Conflict markers */}
-        <div className="font-mono text-[0.65rem] mb-4">
-          <div className="text-red-500/60">{'<<<<<<< HEAD (your-brain)'}</div>
+        <div className="font-mono text-[0.68rem] mb-4">
+          <div className="text-red-400">{'<<<<<<< HEAD (your-brain)'}</div>
 
           {/* Option A */}
-          <motion.div
+          <motion.button
+            type="button"
             whileHover={!resolved ? { scale: 1.01 } : undefined}
             onClick={() => resolve('a')}
-            className={`p-3 my-1 cursor-pointer transition-all border ${
+            className={`w-full text-left block p-3 my-1 cursor-pointer transition-all border ${
               choice === 'a'
-                ? 'border-green-500/40 bg-green-500/10'
+                ? 'border-green-400 bg-green-500/15'
                 : choice === 'b'
-                  ? 'border-blame-primary/5 bg-blame-primary/[0.01] opacity-40'
-                  : 'border-green-500/20 bg-green-500/[0.04] hover:border-green-500/40'
+                  ? 'border-blame-primary/30 bg-black text-[#c774ff]'
+                  : 'border-green-500/40 bg-green-500/[0.06] hover:border-green-400'
             }`}
           >
-            <span className="text-green-400/80">+ {currentConflict.optionA.label}</span>
-          </motion.div>
+            <span className="text-green-400">+ {currentConflict.optionA.label}</span>
+          </motion.button>
 
-          <div className="text-blame-primary/30">=======</div>
+          <div className="text-[#d67eff]">=======</div>
 
           {/* Option B */}
-          <motion.div
+          <motion.button
+            type="button"
             whileHover={!resolved ? { scale: 1.01 } : undefined}
             onClick={() => resolve('b')}
-            className={`p-3 my-1 cursor-pointer transition-all border ${
+            className={`w-full text-left block p-3 my-1 cursor-pointer transition-all border ${
               choice === 'b'
-                ? 'border-green-500/40 bg-green-500/10'
+                ? 'border-green-400 bg-green-500/15'
                 : choice === 'a'
-                  ? 'border-blame-primary/5 bg-blame-primary/[0.01] opacity-40'
-                  : 'border-green-500/20 bg-green-500/[0.04] hover:border-green-500/40'
+                  ? 'border-blame-primary/30 bg-black text-[#c774ff]'
+                  : 'border-green-500/40 bg-green-500/[0.06] hover:border-green-400'
             }`}
           >
-            <span className="text-green-400/80">+ {currentConflict.optionB.label}</span>
-          </motion.div>
+            <span className="text-green-400">+ {currentConflict.optionB.label}</span>
+          </motion.button>
 
-          <div className="text-red-500/60">{'>>>>>>> origin/reality'}</div>
+          <div className="text-red-400">{'>>>>>>> origin/reality'}</div>
         </div>
 
         {/* Consequence */}
@@ -166,16 +168,17 @@ export default function MergeConflict({ onResolve }: MergeConflictProps) {
               exit={{ opacity: 0, height: 0 }}
               className="overflow-hidden"
             >
-              <div className="border-t border-blame-primary/10 pt-3 mt-2">
-                <div className="text-[0.55rem] tracking-[2px] text-blame-primary/40 mb-2">
+              <div className="border-t border-blame-primary/25 pt-3 mt-2">
+                <div className="text-[0.6rem] tracking-[2px] text-[#d67eff] mb-2">
                   MERGE RESULT:
                 </div>
-                <div className="text-[0.7rem] text-blame-primary/70 leading-relaxed">
+                <div className="text-[0.72rem] text-[#f0c7ff] leading-relaxed">
                   {consequence}
                 </div>
                 <button
+                  type="button"
                   onClick={nextConflict}
-                  className="mt-3 bg-transparent border border-blame-primary/20 text-blame-primary/40 font-mono text-[0.6rem] py-1.5 px-4 cursor-pointer tracking-[2px] transition-all hover:border-blame-primary/50 hover:text-blame-primary/70"
+                  className="mt-3 bg-transparent border border-blame-primary/50 text-[#e085ff] font-mono text-[0.62rem] py-2 px-4 cursor-pointer tracking-[2px] transition-all hover:border-blame-primary hover:text-white"
                 >
                   NEXT CONFLICT
                 </button>

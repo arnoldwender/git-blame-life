@@ -3,7 +3,7 @@
  * Integrates blame engine, roulette, merge conflicts, PR reviews,
  * achievements, easter eggs, sounds, confetti, and share cards.
  */
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef, lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import CRTOverlay from './components/CRTOverlay';
 import Header from './components/Header';
@@ -12,18 +12,16 @@ import TerminalLog from './components/TerminalLog';
 import BlameReport from './components/BlameReport';
 import BlameSummary from './components/BlameSummary';
 import LifeTimeline from './components/LifeTimeline';
-import BlameRoulette from './components/BlameRoulette';
 import MergeConflict from './components/MergeConflict';
 import RevertButton from './components/RevertButton';
 import PRReview from './components/PRReview';
-import ContributionGraph from './components/ContributionGraph';
-import InsightsDashboard from './components/InsightsDashboard';
-import Changelog from './components/Changelog';
 import GlobalCounter from './components/GlobalCounter';
 import ShareCard from './components/ShareCard';
 import TabNav, { type TabId } from './components/TabNav';
 import { AchievementToast, AchievementPanel } from './components/AchievementNotification';
-import EasterEggDisplay, { detectEasterEgg } from './components/EasterEggHandler';
+import EasterEggDisplay from './components/EasterEggHandler';
+import { detectEasterEgg } from './utils/easterEggs';
+import ErrorBoundary from './components/ErrorBoundary';
 import { useAchievements } from './hooks/useAchievements';
 import { playTypeSound, playRevealSound, playCommitSound } from './utils/sound';
 import { firePurpleConfetti } from './utils/confetti';
@@ -35,24 +33,40 @@ import {
   type BlameSummaryData,
 } from './data/blame';
 
+const BlameRoulette = lazy(() => import('./components/BlameRoulette'));
+const ContributionGraph = lazy(() => import('./components/ContributionGraph'));
+const InsightsDashboard = lazy(() => import('./components/InsightsDashboard'));
+const Changelog = lazy(() => import('./components/Changelog'));
+
 type Phase = 'idle' | 'blaming' | 'done';
 
+function TabFallback() {
+  return (
+    <div className="text-center py-8 text-[#d67eff] text-[0.72rem] tracking-[2px]" role="status">
+      LOADING MODULE...
+    </div>
+  );
+}
+
 export default function App() {
-  /* Core blame state */
   const [input, setInput] = useState('');
   const [phase, setPhase] = useState<Phase>('idle');
   const [blameLines, setBlameLines] = useState<BlameLineWithCulprit[]>([]);
   const [summary, setSummary] = useState<BlameSummaryData | null>(null);
   const [logs, setLogs] = useState<string[]>([]);
   const [lastDecision, setLastDecision] = useState('');
-
-  /* Tab navigation */
   const [activeTab, setActiveTab] = useState<TabId>('blame');
-
-  /* Easter eggs */
   const [easterEgg, setEasterEgg] = useState<{ type: 'force-push' | 'self-blame' | 'everything' | null }>({ type: null });
 
-  /* Achievements */
+  const intervalsRef = useRef<ReturnType<typeof setInterval>[]>([]);
+
+  const clearActiveIntervals = useCallback(() => {
+    intervalsRef.current.forEach((id) => clearInterval(id));
+    intervalsRef.current = [];
+  }, []);
+
+  useEffect(() => clearActiveIntervals, [clearActiveIntervals]);
+
   const {
     achievements,
     counts,
@@ -62,26 +76,23 @@ export default function App() {
     dismissNotification,
   } = useAchievements();
 
-  /* Reset blame state to start fresh */
   const reset = useCallback(() => {
+    clearActiveIntervals();
     setPhase('idle');
     setBlameLines([]);
     setLogs([]);
     setInput('');
     setSummary(null);
-  }, []);
+  }, [clearActiveIntervals]);
 
-  /* Handle input changes with typing sounds */
   const handleInputChange = useCallback((val: string) => {
     setInput(val);
     playTypeSound();
   }, []);
 
-  /* Main blame engine — runs the terminal animation sequence */
   const blame = useCallback(() => {
     if (!input.trim()) return;
 
-    /* Check for easter eggs first */
     const egg = detectEasterEgg(input);
     if (egg) {
       setEasterEgg({ type: egg });
@@ -90,6 +101,7 @@ export default function App() {
       return;
     }
 
+    clearActiveIntervals();
     setPhase('blaming');
     setBlameLines([]);
     setLogs([]);
@@ -101,11 +113,9 @@ export default function App() {
       ...TERMINAL_LOGS,
     ];
 
-    /* Terminal log animation — reveals lines sequentially */
     let i = 0;
     const logIv = setInterval(() => {
       if (i < terminalLogs.length) {
-        /* Capture before i++: React may run the updater later, when i already points past the end */
         const nextLog = terminalLogs[i];
         setLogs((prev) => [...prev, nextLog]);
         playTypeSound();
@@ -113,7 +123,6 @@ export default function App() {
       } else {
         clearInterval(logIv);
 
-        /* Generate blame lines with random culprits */
         const shuffledLines = [...BLAME_LINES]
           .sort(() => 0.5 - Math.random())
           .slice(0, 7);
@@ -127,7 +136,6 @@ export default function App() {
           })
         );
 
-        /* Blame line reveal animation */
         let li = 0;
         const lineIv = setInterval(() => {
           if (li < lines.length) {
@@ -138,7 +146,6 @@ export default function App() {
           } else {
             clearInterval(lineIv);
 
-            /* Build summary data */
             const summaryData: BlameSummaryData = {
               topCulprit: shuffledCulprits[0],
               totalCommits: Math.floor(Math.random() * 9000) + 1000,
@@ -152,16 +159,16 @@ export default function App() {
             playRevealSound();
             firePurpleConfetti();
 
-            /* Track blame for achievements and counter */
             const isSelfBlame = shuffledCulprits[0].name === 'past-you';
             recordBlame(isSelfBlame);
           }
         }, 200);
+        intervalsRef.current.push(lineIv);
       }
     }, 250);
-  }, [input, recordBlame, unlock]);
+    intervalsRef.current.push(logIv);
+  }, [clearActiveIntervals, input, recordBlame, unlock]);
 
-  /* Tab-specific content rendered based on active section */
   const renderTabContent = () => {
     switch (activeTab) {
       case 'blame':
@@ -180,7 +187,6 @@ export default function App() {
               isBlaming={phase === 'blaming'}
             />
 
-            {/* Easter egg display */}
             <EasterEggDisplay
               egg={easterEgg}
               onDismiss={() => setEasterEgg({ type: null })}
@@ -188,7 +194,6 @@ export default function App() {
 
             <TerminalLog logs={logs} isBlaming={phase === 'blaming'} />
 
-            {/* Timeline view of blamed commits */}
             {blameLines.length > 0 && <LifeTimeline lines={blameLines} />}
 
             <BlameReport lines={blameLines} />
@@ -201,22 +206,20 @@ export default function App() {
               </>
             )}
 
-            {/* Revert button — available after blame completes */}
             {phase === 'done' && (
               <RevertButton onRevert={() => unlock('reverter')} />
             )}
 
-            {/* Idle state prompt */}
             {phase === 'idle' && !easterEgg.type && (
-              <div className="text-center py-8 text-blame-primary/20 text-[0.72rem] tracking-[3px]">
+              <div className="text-center py-8 text-[#d67eff] text-[0.72rem] tracking-[3px]">
                 <div className="text-[2.5rem] mb-4">
                   <span role="img" aria-label="search">&#x1F50D;</span>
                 </div>
                 <div>ENTER YOUR PROBLEM. WE'LL FIND WHO'S RESPONSIBLE.</div>
-                <div className="text-[0.6rem] text-blame-primary/[0.13] mt-2">
+                <div className="text-[0.6rem] text-[#c774ff] mt-2">
                   SPOILER: IT'S NEVER YOU
                 </div>
-                <div className="text-[0.5rem] text-blame-primary/[0.1] mt-3">
+                <div className="text-[0.58rem] text-[#c774ff] mt-3">
                   TRY: "git push --force" &bull; "my own fault" &bull; "everything"
                 </div>
               </div>
@@ -233,13 +236,15 @@ export default function App() {
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
           >
-            <BlameRoulette
-              onSpin={() => unlock('roulette-spinner')}
-              onResult={(label) => {
-                recordBlame(false);
-                setLastDecision(`Blame Roulette: ${label}`);
-              }}
-            />
+            <Suspense fallback={<TabFallback />}>
+              <BlameRoulette
+                onSpin={() => unlock('roulette-spinner')}
+                onResult={(label) => {
+                  recordBlame(false);
+                  setLastDecision(`Blame Roulette: ${label}`);
+                }}
+              />
+            </Suspense>
           </motion.div>
         );
 
@@ -269,7 +274,6 @@ export default function App() {
           </motion.div>
         );
 
-      /* Contribution Graph — GitHub-style heatmap of life decisions */
       case 'graph':
         return (
           <motion.div
@@ -279,11 +283,12 @@ export default function App() {
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
           >
-            <ContributionGraph />
+            <Suspense fallback={<TabFallback />}>
+              <ContributionGraph />
+            </Suspense>
           </motion.div>
         );
 
-      /* Repository Insights — stats, categories, contributors */
       case 'insights':
         return (
           <motion.div
@@ -293,11 +298,12 @@ export default function App() {
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
           >
-            <InsightsDashboard />
+            <Suspense fallback={<TabFallback />}>
+              <InsightsDashboard />
+            </Suspense>
           </motion.div>
         );
 
-      /* Changelog + Pro tier pricing */
       case 'changelog':
         return (
           <motion.div
@@ -307,56 +313,56 @@ export default function App() {
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
           >
-            <Changelog />
+            <Suspense fallback={<TabFallback />}>
+              <Changelog />
+            </Suspense>
           </motion.div>
         );
     }
   };
 
   return (
-    <div className="min-h-screen bg-blame-bg text-blame-primary font-mono overflow-hidden relative">
-      <CRTOverlay />
+    <ErrorBoundary>
+      <div className="min-h-screen bg-blame-bg text-blame-primary font-mono overflow-x-clip relative">
+        <CRTOverlay />
 
-      {/* Achievement unlock toast */}
-      <AchievementToast
-        achievement={newlyUnlocked}
-        onDismiss={dismissNotification}
-      />
+        <AchievementToast
+          achievement={newlyUnlocked}
+          onDismiss={dismissNotification}
+        />
 
-      <div className="max-w-[800px] mx-auto px-6 py-8">
-        <Header />
+        <div className="max-w-[800px] mx-auto px-6 py-8">
+          <Header />
 
-        {/* Global blame counter */}
-        <GlobalCounter totalBlames={counts.totalBlames} />
+          <main id="main-content">
+            <GlobalCounter totalBlames={counts.totalBlames} />
 
-        {/* Section navigation tabs */}
-        <TabNav activeTab={activeTab} onTabChange={setActiveTab} />
+            <TabNav activeTab={activeTab} onTabChange={setActiveTab} />
 
-        {/* Tab content — no AnimatePresence to prevent black screen on phase transitions */}
-        {renderTabContent()}
+            {renderTabContent()}
 
-        {/* Achievements panel */}
-        <AchievementPanel achievements={achievements} />
+            <AchievementPanel achievements={achievements} />
+          </main>
 
-        {/* Footer */}
-        <footer className="border-t border-blame-primary/[0.13] pt-6 mt-4 text-center text-[0.58rem] text-blame-primary/20 tracking-[2px] leading-[2.2]">
-          <div>
-            GIT BLAME: LIFE IS NOT RESPONSIBLE FOR DAMAGED RELATIONSHIPS OR
-            AVOIDED THERAPY
-          </div>
-          <div>
-            BUILT BY ARNOLD WENDER — WE BLAME OUR TOOLS, NOT OURSELVES
-          </div>
-          <div className="text-red-500/[0.13] mt-1">
-            HTTP 418 — YOUR EX IS ALSO A TEAPOT
-          </div>
-          {/* Legal pages are static files in public/ so they stay reachable without JavaScript */}
-          <nav aria-label="Legal" className="mt-3 flex justify-center gap-6 text-[0.7rem] text-blame-primary">
-            <a href="/impressum/" className="underline underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-blame-primary">IMPRESSUM</a>
-            <a href="/datenschutz/" className="underline underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-blame-primary">DATENSCHUTZ</a>
-          </nav>
-        </footer>
+          <footer className="border-t border-blame-primary/30 pt-6 mt-4 text-center text-[0.65rem] text-[#d67eff] tracking-[1.5px] leading-[2]">
+            <div>
+              GIT BLAME: LIFE IS NOT RESPONSIBLE FOR DAMAGED RELATIONSHIPS OR
+              AVOIDED THERAPY
+            </div>
+            <div>
+              BUILT BY ARNOLD WENDER — WE BLAME OUR TOOLS, NOT OURSELVES
+            </div>
+            <div className="text-red-400 mt-1">
+              HTTP 418 — YOUR EX IS ALSO A TEAPOT
+            </div>
+            {/* Legal pages are static files in public/ so they stay reachable without JavaScript */}
+            <nav aria-label="Legal" className="mt-3 flex justify-center gap-6 text-[0.75rem] text-[#e085ff]">
+              <a href="/impressum/" className="underline underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-blame-primary py-2">IMPRESSUM</a>
+              <a href="/datenschutz/" className="underline underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-blame-primary py-2">DATENSCHUTZ</a>
+            </nav>
+          </footer>
+        </div>
       </div>
-    </div>
+    </ErrorBoundary>
   );
 }

@@ -25,7 +25,7 @@ export default function LifeTimeline({ lines }: LifeTimelineProps) {
 
   return (
     <div className="mb-8">
-      <div className="text-[0.62rem] tracking-[4px] text-blame-primary/50 mb-4">
+      <div className="text-[0.65rem] tracking-[4px] text-[#e085ff] mb-4">
         COMMIT HISTORY:
       </div>
 
@@ -77,23 +77,23 @@ export default function LifeTimeline({ lines }: LifeTimelineProps) {
                   <span className="text-[0.6rem] font-mono" style={{ color: branchColor }}>
                     {line.hash}
                   </span>
-                  <span className="text-[0.55rem] text-blame-primary/40">
+                  <span className="text-[0.58rem] text-[#d67eff]">
                     {line.culprit.name}
                   </span>
-                  <span className="text-[0.5rem] text-blame-primary/20 ml-auto">
+                  <span className="text-[0.55rem] text-[#c774ff] ml-auto">
                     {fakeTimestamp(i)}
                   </span>
                 </div>
 
                 {/* Diff-style change */}
                 <div className="text-[0.65rem] font-mono">
-                  <span className="text-red-500/80">- stability</span>
+                  <span className="text-red-400">- stability</span>
                   <br />
-                  <span className="text-green-500/80">+ {line.change}</span>
+                  <span className="text-green-400">+ {line.change}</span>
                 </div>
 
                 {/* Commit message */}
-                <div className="text-[0.55rem] text-blame-primary/30 mt-1.5 italic">
+                <div className="text-[0.58rem] text-[#d67eff] mt-1.5 italic">
                   "{line.culprit.name} committed: {line.change}"
                 </div>
               </div>
@@ -106,7 +106,7 @@ export default function LifeTimeline({ lines }: LifeTimelineProps) {
           <div
             className="absolute -left-5 top-0 w-3 h-3 rounded-full bg-blame-primary/20 border-2 border-blame-primary/40"
           />
-          <div className="text-[0.55rem] text-blame-primary/25 italic pl-1">
+          <div className="text-[0.58rem] text-[#d67eff] italic pl-1">
             HEAD → main (you are here, somehow)
           </div>
         </div>
