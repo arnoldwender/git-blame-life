@@ -29,7 +29,7 @@ export default function TerminalLog({ logs, isBlaming }: TerminalLogProps) {
               ? 'text-[#ff9900]'
               : log.startsWith('$')
                 ? 'text-blame-primary'
-                : 'text-blame-primary/50'
+                : 'text-[#e085ff]'
           }
           style={{ textShadow: '0 0 4px currentColor' }}
         >

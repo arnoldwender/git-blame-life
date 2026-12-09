@@ -29,17 +29,19 @@ interface TabNavProps {
 
 export default function TabNav({ activeTab, onTabChange }: TabNavProps) {
   return (
-    <div className="flex gap-[2px] mb-6 overflow-x-auto">
+    <nav aria-label="Blame tools" className="flex gap-[2px] mb-6 overflow-x-auto">
       {TABS.map((tab) => {
         const isActive = activeTab === tab.id;
         return (
           <button
+            type="button"
             key={tab.id}
             onClick={() => onTabChange(tab.id)}
-            className={`relative flex-1 min-w-0 font-mono text-[0.6rem] tracking-[1.5px] py-2.5 px-3 cursor-pointer transition-all border-t-2 ${
+            aria-current={isActive ? 'page' : undefined}
+            className={`relative flex-1 min-w-0 font-mono text-[0.65rem] tracking-[1.5px] py-2.5 px-3 cursor-pointer transition-all border-t-2 ${
               isActive
-                ? 'bg-blame-primary/[0.08] text-blame-primary border-t-blame-primary border-l border-r border-blame-primary/20 border-b-0'
-                : 'bg-transparent text-blame-primary/30 border-t-transparent border border-blame-primary/[0.08] hover:text-blame-primary/50 hover:bg-blame-primary/[0.03]'
+                ? 'bg-blame-primary/[0.08] text-[#f0c7ff] border-t-blame-primary border-l border-r border-blame-primary/40 border-b-0'
+                : 'bg-transparent text-[#d67eff] border-t-transparent border border-blame-primary/20 hover:text-[#f0c7ff] hover:bg-blame-primary/[0.04]'
             }`}
           >
             {isActive && (
@@ -55,6 +57,6 @@ export default function TabNav({ activeTab, onTabChange }: TabNavProps) {
           </button>
         );
       })}
-    </div>
+    </nav>
   );
 }

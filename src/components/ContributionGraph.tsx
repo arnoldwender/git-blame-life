@@ -110,25 +110,23 @@ export default function ContributionGraph() {
   const yearData = useMemo(() => generateYearData(), []);
   const [tooltip, setTooltip] = useState<TooltipData | null>(null);
 
-  /* Build the grid: 52 columns x 7 rows */
-  const weeks: DayData[][] = [];
-  for (let i = 0; i < yearData.length; i += 7) {
-    weeks.push(yearData.slice(i, i + 7));
-  }
-
-  /* Calculate month label positions */
-  const monthPositions = useMemo(() => {
+  /* Build the grid: 52 columns x 7 rows and month positions */
+  const { weeks, monthPositions } = useMemo(() => {
+    const builtWeeks: DayData[][] = [];
+    for (let i = 0; i < yearData.length; i += 7) {
+      builtWeeks.push(yearData.slice(i, i + 7));
+    }
     const positions: { label: string; col: number }[] = [];
     let lastMonth = -1;
-    weeks.forEach((week, colIndex) => {
+    builtWeeks.forEach((week, colIndex) => {
       const firstDay = week[0];
       if (firstDay && firstDay.date.getMonth() !== lastMonth) {
         lastMonth = firstDay.date.getMonth();
         positions.push({ label: MONTH_LABELS[lastMonth], col: colIndex });
       }
     });
-    return positions;
-  }, [weeks]);
+    return { weeks: builtWeeks, monthPositions: positions };
+  }, [yearData]);
 
   /* Total decisions count */
   const totalDecisions = yearData.reduce((sum, d) => sum + d.count, 0);
@@ -142,19 +140,19 @@ export default function ContributionGraph() {
     >
       {/* GitHub-style header */}
       <div className="flex items-center justify-between mb-3">
-        <div className="text-[0.7rem] text-blame-primary/70">
+        <div className="text-[0.72rem] text-[#e085ff]">
           {totalDecisions.toLocaleString()} life decisions in the last year
         </div>
       </div>
 
       {/* Graph container with GitHub border style */}
-      <div className="border border-blame-primary/15 bg-blame-primary/[0.02] p-4 rounded-sm overflow-x-auto">
+      <div className="border border-blame-primary/30 bg-blame-primary/[0.02] p-4 rounded-sm overflow-x-auto">
         {/* Month labels row */}
         <div className="flex ml-[30px] mb-1">
           {monthPositions.map((mp, i) => (
             <div
               key={i}
-              className="text-[0.55rem] text-blame-primary/40 absolute-ish"
+              className="text-[0.58rem] text-[#d67eff]"
               style={{
                 marginLeft: i === 0 ? `${mp.col * 14}px` : `${(mp.col - (monthPositions[i - 1]?.col ?? 0)) * 14 - 20}px`,
                 minWidth: '20px',
@@ -172,7 +170,7 @@ export default function ContributionGraph() {
             {DAY_LABELS.map((label, i) => (
               <div
                 key={i}
-                className="text-[0.5rem] text-blame-primary/30 h-[12px] w-[24px] flex items-center"
+                className="text-[0.55rem] text-[#d67eff] h-[12px] w-[24px] flex items-center"
               >
                 {label}
               </div>
@@ -204,7 +202,7 @@ export default function ContributionGraph() {
 
         {/* Legend: Coasting -> Chaotic */}
         <div className="flex items-center justify-end gap-1.5 mt-3">
-          <span className="text-[0.5rem] text-blame-primary/30">Coasting</span>
+          <span className="text-[0.58rem] text-[#d67eff]">Coasting</span>
           {LEVEL_COLORS.map((color, i) => (
             <div
               key={i}
@@ -212,7 +210,7 @@ export default function ContributionGraph() {
               style={{ backgroundColor: color }}
             />
           ))}
-          <span className="text-[0.5rem] text-blame-primary/30">Chaotic</span>
+          <span className="text-[0.58rem] text-[#d67eff]">Chaotic</span>
         </div>
       </div>
 
@@ -226,17 +224,17 @@ export default function ContributionGraph() {
             transform: 'translate(-50%, -100%)',
           }}
         >
-          <div className="bg-[#1b1f23] border border-blame-primary/30 px-3 py-2 rounded text-center whitespace-nowrap"
+          <div className="bg-[#1b1f23] border border-blame-primary/40 px-3 py-2 rounded text-center whitespace-nowrap"
             style={{ boxShadow: '0 4px 12px rgba(0,0,0,0.5)' }}
           >
-            <div className="text-[0.65rem] text-blame-primary/90 font-bold">
+            <div className="text-[0.65rem] text-[#f0c7ff] font-bold">
               {tooltip.day.count === 0
                 ? 'No decisions'
                 : `${tooltip.day.count} decision${tooltip.day.count > 1 ? 's' : ''}`}
               {' '}on {tooltip.day.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}
             </div>
             {tooltip.day.count > 0 && (
-              <div className="text-[0.55rem] text-blame-primary/50 mt-0.5">
+              <div className="text-[0.58rem] text-[#d67eff] mt-0.5">
                 {tooltip.day.snippet}
               </div>
             )}

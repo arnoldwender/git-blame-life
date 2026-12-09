@@ -1,10 +1,11 @@
 /**
  * Achievement system — tracks blame milestones and unlocks.
- * Persists to localStorage so achievements survive reloads.
+ * Persists to localStorage only after user interaction.
  */
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { playAchievementSound } from '../utils/sound';
 import { fireAchievementConfetti } from '../utils/confetti';
+import { parseStoredAchievements, parseStoredCounts, type Counts } from '../utils/storage';
 
 export interface Achievement {
   id: string;
@@ -66,102 +67,105 @@ const ACHIEVEMENT_DEFS: Omit<Achievement, 'unlocked' | 'unlockedAt'>[] = [
   },
 ];
 
+const KNOWN_IDS = ACHIEVEMENT_DEFS.map((d) => d.id);
 const STORAGE_KEY = 'git-blame-life-achievements';
 const COUNT_KEY = 'git-blame-life-counts';
 
-interface Counts {
-  totalBlames: number;
-  selfBlames: number;
-}
-
 function loadAchievements(): Achievement[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const saved: Record<string, number> = JSON.parse(raw);
-      return ACHIEVEMENT_DEFS.map((def) => ({
-        ...def,
-        unlocked: !!saved[def.id],
-        unlockedAt: saved[def.id] || undefined,
-      }));
-    }
+    const saved = parseStoredAchievements(localStorage.getItem(STORAGE_KEY), KNOWN_IDS);
+    return ACHIEVEMENT_DEFS.map((def) => ({
+      ...def,
+      unlocked: Boolean(saved[def.id]),
+      unlockedAt: saved[def.id],
+    }));
   } catch {
-    /* ignore */
+    return ACHIEVEMENT_DEFS.map((def) => ({ ...def, unlocked: false }));
   }
-  return ACHIEVEMENT_DEFS.map((def) => ({ ...def, unlocked: false }));
 }
 
 function loadCounts(): Counts {
   try {
-    const raw = localStorage.getItem(COUNT_KEY);
-    if (raw) return JSON.parse(raw);
+    return parseStoredCounts(localStorage.getItem(COUNT_KEY));
   } catch {
-    /* ignore */
+    return { totalBlames: 0, selfBlames: 0 };
   }
-  return { totalBlames: 0, selfBlames: 0 };
 }
 
 export function useAchievements() {
   const [achievements, setAchievements] = useState<Achievement[]>(loadAchievements);
-  const loadedAchievements = useRef(achievements);
   const [counts, setCounts] = useState<Counts>(loadCounts);
   const [newlyUnlocked, setNewlyUnlocked] = useState<Achievement | null>(null);
 
-  /* Persist only after an unlock: writing the untouched initial state on page load is
-     storage without user action (§ 25 Abs. 1 TDDDG). Counts are saved in recordBlame. */
+  const achievementsRef = useRef(achievements);
+  achievementsRef.current = achievements;
+  const countsRef = useRef(counts);
+  countsRef.current = counts;
+  const dismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   useEffect(() => {
-    if (achievements === loadedAchievements.current) return;
+    return () => {
+      if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
+    };
+  }, []);
+
+  const unlock = useCallback((id: string) => {
+    const existing = achievementsRef.current.find((a) => a.id === id);
+    if (!existing || existing.unlocked) return;
+
+    const now = Date.now();
+    const updated = achievementsRef.current.map((a) =>
+      a.id === id ? { ...a, unlocked: true, unlockedAt: now } : a
+    );
+    achievementsRef.current = updated;
+    setAchievements(updated);
+
     const map: Record<string, number> = {};
-    achievements.forEach((a) => {
+    updated.forEach((a) => {
       if (a.unlocked && a.unlockedAt) map[a.id] = a.unlockedAt;
     });
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
-  }, [achievements]);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+    } catch {
+      /* ignore storage errors */
+    }
 
-  const unlock = useCallback(
-    (id: string) => {
-      setAchievements((prev) => {
-        const existing = prev.find((a) => a.id === id);
-        if (!existing || existing.unlocked) return prev;
+    const unlockedItem = updated.find((a) => a.id === id) ?? null;
+    setNewlyUnlocked(unlockedItem);
+    playAchievementSound();
+    fireAchievementConfetti();
 
-        const updated = prev.map((a) =>
-          a.id === id ? { ...a, unlocked: true, unlockedAt: Date.now() } : a
-        );
-        const unlocked = updated.find((a) => a.id === id)!;
-        setNewlyUnlocked(unlocked);
-        playAchievementSound();
-        fireAchievementConfetti();
-
-        /* Auto-dismiss notification after 3s */
-        setTimeout(() => setNewlyUnlocked(null), 3000);
-        return updated;
-      });
-    },
-    []
-  );
+    if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
+    dismissTimerRef.current = setTimeout(() => setNewlyUnlocked(null), 3000);
+  }, []);
 
   const recordBlame = useCallback(
     (isSelfBlame: boolean) => {
-      setCounts((prev) => {
-        const next = {
-          totalBlames: prev.totalBlames + 1,
-          selfBlames: prev.selfBlames + (isSelfBlame ? 1 : 0),
-        };
+      const next: Counts = {
+        totalBlames: countsRef.current.totalBlames + 1,
+        selfBlames: countsRef.current.selfBlames + (isSelfBlame ? 1 : 0),
+      };
+      countsRef.current = next;
+      setCounts(next);
+
+      try {
         localStorage.setItem(COUNT_KEY, JSON.stringify(next));
+      } catch {
+        /* ignore storage errors */
+      }
 
-        /* Check milestones */
-        if (next.totalBlames >= 1) unlock('first-blame');
-        if (next.totalBlames >= 5) unlock('blame-shifter');
-        if (next.totalBlames >= 10 && next.selfBlames === 0) unlock('zero-accountability');
-        if (next.totalBlames >= 25) unlock('blame-addict');
-
-        return next;
-      });
+      if (next.totalBlames >= 1) unlock('first-blame');
+      if (next.totalBlames >= 5) unlock('blame-shifter');
+      if (next.totalBlames >= 10 && next.selfBlames === 0) unlock('zero-accountability');
+      if (next.totalBlames >= 25) unlock('blame-addict');
     },
     [unlock]
   );
 
-  const dismissNotification = useCallback(() => setNewlyUnlocked(null), []);
+  const dismissNotification = useCallback(() => {
+    if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
+    setNewlyUnlocked(null);
+  }, []);
 
   return {
     achievements,

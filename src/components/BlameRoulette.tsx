@@ -31,6 +31,16 @@ export default function BlameRoulette({ onResult, onSpin }: BlameRouletteProps) 
   const [rotation, setRotation] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const tickIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const clearSpinTimers = useCallback(() => {
+    if (tickIntervalRef.current) {
+      clearInterval(tickIntervalRef.current);
+      tickIntervalRef.current = null;
+    }
+    timersRef.current.forEach((id) => clearTimeout(id));
+    timersRef.current = [];
+  }, []);
 
   /* Draw the wheel on canvas */
   useEffect(() => {
@@ -101,7 +111,7 @@ export default function BlameRoulette({ onResult, onSpin }: BlameRouletteProps) 
     setRotation(totalRotation);
 
     /* Tick sounds during spin */
-    let tickSpeed = 50;
+    const tickSpeed = 50;
     tickIntervalRef.current = setInterval(() => {
       playTickSound();
     }, tickSpeed);
@@ -114,20 +124,18 @@ export default function BlameRoulette({ onResult, onSpin }: BlameRouletteProps) 
       { delay: 2800, speed: 350 },
     ];
     slowdownSteps.forEach(({ delay, speed }) => {
-      setTimeout(() => {
+      const tid = setTimeout(() => {
         if (tickIntervalRef.current) {
           clearInterval(tickIntervalRef.current);
           tickIntervalRef.current = setInterval(() => playTickSound(), speed);
         }
       }, delay);
+      timersRef.current.push(tid);
     });
 
     /* Determine result after spin */
-    setTimeout(() => {
-      if (tickIntervalRef.current) {
-        clearInterval(tickIntervalRef.current);
-        tickIntervalRef.current = null;
-      }
+    const doneTid = setTimeout(() => {
+      clearSpinTimers();
 
       /* Calculate which segment is at the top (pointer at 0deg / top) */
       const normalizedAngle = (360 - (totalRotation % 360)) % 360;
@@ -140,18 +148,19 @@ export default function BlameRoulette({ onResult, onSpin }: BlameRouletteProps) 
       firePurpleConfetti();
       onResult?.(winner);
     }, 3500);
-  }, [spinning, rotation, onResult, onSpin]);
+    timersRef.current.push(doneTid);
+  }, [clearSpinTimers, spinning, rotation, onResult, onSpin]);
 
-  /* Cleanup tick interval on unmount */
+  /* Cleanup tick interval and timeouts on unmount */
   useEffect(() => {
     return () => {
-      if (tickIntervalRef.current) clearInterval(tickIntervalRef.current);
+      clearSpinTimers();
     };
-  }, []);
+  }, [clearSpinTimers]);
 
   return (
     <div className="mb-8">
-      <div className="text-[0.62rem] tracking-[4px] text-blame-primary/50 mb-4">
+      <div className="text-[0.65rem] tracking-[4px] text-[#e085ff] mb-4">
         BLAME ROULETTE:
       </div>
 
@@ -180,9 +189,10 @@ export default function BlameRoulette({ onResult, onSpin }: BlameRouletteProps) 
 
         {/* Spin button */}
         <button
+          type="button"
           onClick={spin}
           disabled={spinning}
-          className="bg-transparent border border-blame-primary/40 text-blame-primary/70 font-mono text-[0.7rem] py-2 px-6 cursor-pointer tracking-[2px] transition-all duration-200 hover:bg-blame-primary/10 hover:border-blame-primary disabled:opacity-40 disabled:cursor-not-allowed"
+          className="bg-transparent border border-blame-primary/60 text-[#e085ff] font-mono text-[0.7rem] py-2.5 px-6 cursor-pointer tracking-[2px] transition-all duration-200 hover:bg-blame-primary/15 hover:border-blame-primary disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {spinning ? 'SPINNING...' : 'SPIN THE WHEEL'}
         </button>
@@ -194,9 +204,9 @@ export default function BlameRoulette({ onResult, onSpin }: BlameRouletteProps) 
               initial={{ opacity: 0, scale: 0.8, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.8 }}
-              className="text-center border border-blame-primary/30 bg-blame-primary/[0.06] p-4 w-full max-w-[300px]"
+              className="text-center border border-blame-primary/50 bg-blame-primary/[0.06] p-4 w-full max-w-[300px]"
             >
-              <div className="text-[0.55rem] tracking-[3px] text-blame-primary/40 mb-1">
+              <div className="text-[0.6rem] tracking-[3px] text-[#d67eff] mb-1">
                 THE BLAME FALLS ON:
               </div>
               <div
@@ -205,7 +215,7 @@ export default function BlameRoulette({ onResult, onSpin }: BlameRouletteProps) 
               >
                 {result}
               </div>
-              <div className="text-[0.5rem] text-blame-primary/25 mt-1">
+              <div className="text-[0.58rem] text-[#c774ff] mt-1">
                 100% scientifically accurate
               </div>
             </motion.div>

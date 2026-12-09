@@ -21,11 +21,46 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgba(204, 68, 255, 0.2);
+    background: rgba(204, 68, 255, 0.35);
     border-radius: 2px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(204, 68, 255, 0.4);
+    background: rgba(204, 68, 255, 0.55);
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 10001;
+  background: #000000;
+  color: #e085ff;
+  border: 2px solid #cc44ff;
+  padding: 0.75rem 1rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  button,
+  [role="button"],
+  a {
+    border: 1px solid ButtonText !important;
   }
 }

@@ -2,7 +2,7 @@
  * RevertButton — "git revert" a life decision.
  * Shows cascading animated consequences of undoing it.
  */
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { playRevealSound } from '../utils/sound';
 
@@ -82,6 +82,14 @@ export default function RevertButton({ onRevert }: RevertButtonProps) {
   const [reverting, setReverting] = useState(false);
   const [scenario, setScenario] = useState<RevertScenario | null>(null);
   const [visibleLines, setVisibleLines] = useState<string[]>([]);
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((id) => clearTimeout(id));
+      timersRef.current = [];
+    };
+  }, []);
 
   const doRevert = useCallback(() => {
     if (reverting) return;
@@ -91,24 +99,28 @@ export default function RevertButton({ onRevert }: RevertButtonProps) {
     setReverting(true);
     playRevealSound();
     onRevert?.();
+    timersRef.current.forEach((id) => clearTimeout(id));
+    timersRef.current = [];
 
     /* Cascade lines one by one */
     s.consequences.forEach((line, i) => {
-      setTimeout(() => {
+      const tid = setTimeout(() => {
         setVisibleLines((prev) => [...prev, line]);
         if (i === s.consequences.length - 1) {
           setReverting(false);
         }
       }, (i + 1) * 700);
+      timersRef.current.push(tid);
     });
   }, [reverting, onRevert]);
 
   return (
     <div className="mb-8">
       <button
+        type="button"
         onClick={doRevert}
         disabled={reverting}
-        className="w-full bg-transparent border border-red-500/30 text-red-500/70 font-mono text-[0.7rem] py-3 px-5 cursor-pointer tracking-[2px] transition-all duration-200 hover:bg-red-500/10 hover:border-red-500/60 hover:text-red-400 disabled:opacity-40 disabled:cursor-not-allowed"
+        className="w-full bg-transparent border border-red-400/60 text-red-400 font-mono text-[0.7rem] py-3 px-5 cursor-pointer tracking-[2px] transition-all duration-200 hover:bg-red-500/10 hover:border-red-400 hover:text-red-300 disabled:opacity-40 disabled:cursor-not-allowed"
       >
         {reverting ? 'REVERTING...' : 'GIT REVERT (UNDO A LIFE DECISION)'}
       </button>
@@ -118,9 +130,9 @@ export default function RevertButton({ onRevert }: RevertButtonProps) {
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
-            className="mt-3 border border-red-500/15 bg-red-500/[0.03] p-4 overflow-hidden"
+            className="mt-3 border border-red-400/35 bg-red-500/[0.03] p-4 overflow-hidden"
           >
-            <div className="text-[0.6rem] tracking-[3px] text-red-500/50 mb-3">
+            <div className="text-[0.62rem] tracking-[3px] text-red-400 mb-3">
               REVERTING: "{scenario.decision}"
             </div>
 
@@ -130,12 +142,12 @@ export default function RevertButton({ onRevert }: RevertButtonProps) {
                 initial={{ opacity: 0, x: -15 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.3 }}
-                className={`text-[0.65rem] font-mono py-1 ${
+                className={`text-[0.68rem] font-mono py-1 ${
                   line.startsWith('Fatal') || line.startsWith('CRITICAL')
-                    ? 'text-red-400/80'
+                    ? 'text-red-400'
                     : line.startsWith('WARNING')
-                      ? 'text-yellow-500/70'
-                      : 'text-blame-primary/50'
+                      ? 'text-yellow-400'
+                      : 'text-[#e085ff]'
                 }`}
               >
                 {line}

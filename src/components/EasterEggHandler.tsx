@@ -5,23 +5,15 @@
  * "everything" → equal blame pie chart
  */
 import { motion, AnimatePresence } from 'framer-motion';
+import type { EasterEggType } from '../utils/easterEggs';
 
 interface EasterEgg {
-  type: 'force-push' | 'self-blame' | 'everything' | null;
+  type: EasterEggType;
 }
 
 interface EasterEggDisplayProps {
   egg: EasterEgg;
   onDismiss: () => void;
-}
-
-/** Checks input for easter egg triggers — returns egg type or null */
-export function detectEasterEgg(input: string): EasterEgg['type'] {
-  const lower = input.toLowerCase().trim();
-  if (lower.includes('git push --force') || lower.includes('git push -f')) return 'force-push';
-  if (lower === 'my own fault' || lower === 'my fault' || lower === 'myself') return 'self-blame';
-  if (lower === 'everything') return 'everything';
-  return null;
 }
 
 /* Equal blame pie chart — simple SVG */
@@ -39,7 +31,7 @@ function BlamePieChart() {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <svg width="180" height="180" viewBox="0 0 180 180">
+      <svg width="180" height="180" viewBox="0 0 180 180" aria-hidden="true">
         {segments.map((seg, i) => {
           const startAngle = (seg.start * Math.PI) / 180;
           const endAngle = ((seg.start + 45) * Math.PI) / 180;
@@ -67,7 +59,7 @@ function BlamePieChart() {
         {segments.map((seg) => (
           <div key={seg.label} className="flex items-center gap-1.5">
             <div className="w-2 h-2" style={{ backgroundColor: seg.color }} />
-            <span className="text-[0.55rem] text-blame-primary/50">{seg.label}</span>
+            <span className="text-[0.58rem] text-[#d67eff]">{seg.label}</span>
           </div>
         ))}
       </div>
@@ -95,10 +87,10 @@ export default function EasterEggDisplay({ egg, onDismiss }: EasterEggDisplayPro
             >
               You monster.
             </div>
-            <div className="text-[0.7rem] text-blame-primary/55">
-              There is no undo in life. <code className="text-red-400/70">--force</code> only works on other people's code.
+            <div className="text-[0.7rem] text-[#e085ff]">
+              There is no undo in life. <code className="text-red-400">--force</code> only works on other people's code.
             </div>
-            <div className="text-[0.55rem] text-blame-primary/25 mt-2">
+            <div className="text-[0.6rem] text-[#d67eff] mt-2">
               git reflog can't save you from your choices.
             </div>
           </div>
@@ -113,10 +105,10 @@ export default function EasterEggDisplay({ egg, onDismiss }: EasterEggDisplayPro
             >
               ERROR 403: Self-blame not supported
             </div>
-            <div className="text-[0.7rem] text-blame-primary/55">
+            <div className="text-[0.7rem] text-[#e085ff]">
               Redirecting to external blame source...
             </div>
-            <div className="text-[0.55rem] text-blame-primary/25 mt-2 font-mono">
+            <div className="text-[0.6rem] text-[#d67eff] mt-2 font-mono">
               $ blame --target=literally-anyone-else --confidence=100%
             </div>
           </div>
@@ -124,19 +116,20 @@ export default function EasterEggDisplay({ egg, onDismiss }: EasterEggDisplayPro
 
         {egg.type === 'everything' && (
           <div className="text-center">
-            <div className="text-[0.6rem] tracking-[3px] text-blame-primary/40 mb-4">
+            <div className="text-[0.62rem] tracking-[3px] text-[#e085ff] mb-4">
               UNIVERSAL BLAME DISTRIBUTION
             </div>
             <BlamePieChart />
-            <div className="text-[0.55rem] text-blame-primary/30 mt-3">
+            <div className="text-[0.6rem] text-[#d67eff] mt-3">
               When everything is to blame, nothing is. Deep.
             </div>
           </div>
         )}
 
         <button
+          type="button"
           onClick={onDismiss}
-          className="mt-4 w-full bg-transparent border border-blame-primary/15 text-blame-primary/30 font-mono text-[0.55rem] py-1.5 cursor-pointer tracking-[2px] hover:text-blame-primary/50 transition-colors"
+          className="mt-4 w-full bg-transparent border border-blame-primary/40 text-[#e085ff] font-mono text-[0.6rem] py-2 cursor-pointer tracking-[2px] hover:border-blame-primary hover:text-white transition-colors"
         >
           DISMISS
         </button>

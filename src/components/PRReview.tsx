@@ -2,7 +2,7 @@
  * PRReview — Fake pull request review comments on your life decision.
  * Different "reviewers" give humorous feedback.
  */
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { playCommitSound } from '../utils/sound';
 
@@ -68,57 +68,71 @@ interface PRReviewProps {
 }
 
 export default function PRReview({ decision }: PRReviewProps) {
-  const reviewSet = useMemo(() => {
-    if (decision) {
-      /* Try to match or pick random */
-      return REVIEW_SETS[Math.floor(Math.random() * REVIEW_SETS.length)];
-    }
-    return REVIEW_SETS[Math.floor(Math.random() * REVIEW_SETS.length)];
+  const { reviewSet, prNumber } = useMemo(() => {
+    const seed = decision
+      ? decision.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0)
+      : 42;
+    return {
+      reviewSet: REVIEW_SETS[seed % REVIEW_SETS.length],
+      prNumber: 1000 + ((seed * 73) % 8999),
+    };
   }, [decision]);
 
   const [visibleCount, setVisibleCount] = useState(0);
   const [started, setStarted] = useState(false);
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((id) => clearTimeout(id));
+      timersRef.current = [];
+    };
+  }, []);
 
   const startReview = useCallback(() => {
     if (started) return;
     setStarted(true);
     setVisibleCount(0);
+    timersRef.current.forEach((id) => clearTimeout(id));
+    timersRef.current = [];
 
     reviewSet.comments.forEach((_, i) => {
-      setTimeout(() => {
+      const tid = setTimeout(() => {
         setVisibleCount(i + 1);
         playCommitSound();
       }, (i + 1) * 800);
+      timersRef.current.push(tid);
     });
   }, [started, reviewSet]);
 
   const statusColors: Record<string, string> = {
     approved: '#22c55e',
     changes_requested: '#ef4444',
-    commented: '#a855f7',
+    commented: '#cc44ff',
   };
 
   return (
     <div className="mb-8">
-      <div className="text-[0.62rem] tracking-[4px] text-blame-primary/50 mb-4">
+      <div className="text-[0.65rem] tracking-[4px] text-[#e085ff] mb-4">
         PR REVIEW — YOUR LIFE DECISIONS:
       </div>
 
       {!started ? (
         <button
+          type="button"
           onClick={startReview}
-          className="w-full bg-transparent border border-blame-primary/25 text-blame-primary/50 font-mono text-[0.7rem] py-3 cursor-pointer tracking-[2px] transition-all hover:bg-blame-primary/[0.06] hover:border-blame-primary/50 hover:text-blame-primary/70"
+          className="w-full bg-transparent border border-blame-primary/50 text-[#e085ff] font-mono text-[0.7rem] py-3 cursor-pointer tracking-[2px] transition-all hover:bg-blame-primary/10 hover:border-blame-primary hover:text-white"
         >
           OPEN PULL REQUEST FOR REVIEW
         </button>
       ) : (
-        <div className="border border-blame-primary/15 bg-blame-primary/[0.02]">
+        <div className="border border-blame-primary/30 bg-blame-primary/[0.02]">
           {/* PR header */}
-          <div className="border-b border-blame-primary/10 p-3">
-            <div className="text-[0.75rem] text-blame-primary/80 mb-1">
-              PR #{Math.floor(Math.random() * 9000) + 1000}: {reviewSet.decision}
+          <div className="border-b border-blame-primary/20 p-3">
+            <div className="text-[0.75rem] text-[#f0c7ff] mb-1">
+              PR #{prNumber}: {reviewSet.decision}
             </div>
-            <div className="flex gap-3 text-[0.55rem] text-blame-primary/30">
+            <div className="flex gap-3 text-[0.58rem] text-[#d67eff]">
               <span>feat/questionable-choices → main</span>
               <span>{reviewSet.comments.length} reviewers</span>
             </div>
@@ -143,11 +157,11 @@ export default function PRReview({ decision }: PRReviewProps) {
                   {/* Comment body */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <span className="text-[0.65rem] text-blame-primary/70 font-bold">
+                      <span className="text-[0.65rem] text-[#f0c7ff] font-bold">
                         {comment.reviewer}
                       </span>
                       <span
-                        className="text-[0.5rem] px-1.5 py-0.5 rounded-sm border"
+                        className="text-[0.55rem] px-1.5 py-0.5 rounded-sm border"
                         style={{
                           color: statusColors[comment.status],
                           borderColor: statusColors[comment.status] + '44',
@@ -156,11 +170,11 @@ export default function PRReview({ decision }: PRReviewProps) {
                       >
                         {comment.statusLabel}
                       </span>
-                      <span className="text-[0.5rem] text-blame-primary/20 ml-auto">
+                      <span className="text-[0.55rem] text-[#c774ff] ml-auto">
                         {comment.timeAgo}
                       </span>
                     </div>
-                    <div className="text-[0.65rem] text-blame-primary/55 leading-relaxed">
+                    <div className="text-[0.65rem] text-[#e085ff] leading-relaxed">
                       {comment.comment}
                     </div>
                   </div>
