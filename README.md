@@ -8,7 +8,7 @@ Built by [Arnold Wender](https://arnoldwender.com)
 
 ---
 
-![Screenshot Placeholder](./screenshot.png)
+![Git Blame Life screenshot](./screenshot.png)
 
 ## What is this?
 
@@ -47,7 +47,6 @@ Ever wondered who committed that terrible life decision? Git Blame Life applies 
 | canvas-confetti | Celebration effects |
 | html2canvas | Share card generation |
 | Web Audio API | Sound effects |
-| Lucide React | Icons |
 
 ## Getting Started
 
@@ -64,6 +63,14 @@ npm run dev
 
 # Build for production
 npm run build
+```
+
+## Verification
+
+```bash
+npm run typecheck
+npm run lint
+npm test
 ```
 
 ## Live Demo
